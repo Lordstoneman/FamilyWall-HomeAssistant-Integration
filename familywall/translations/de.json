@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FamilyWall-MCP-Server",
+        "description": "Gib die öffentliche HTTPS-Adresse deines FamilyWall-MCP-Servers ein. Du meldest dich einmal auf der Login-Seite des Servers an, danach erneuert Home Assistant den Zugriff automatisch.",
+        "data": { "mcp_url": "MCP-Server-URL" }
+      },
+      "reauth_confirm": {
+        "title": "Erneut bei FamilyWall anmelden",
+        "description": "Die gespeicherte Anmeldung ist nicht mehr gültig. Weiter, um dich neu anzumelden."
+      }
+    },
+    "error": {
+      "invalid_url": "Das ist keine gültige URL.",
+      "no_oauth": "Der Server bietet keine OAuth-Metadaten an. Prüfe die URL und ob der Server im Hosted-Modus läuft.",
+      "no_registration": "Der Server erlaubt keine dynamische Client-Registrierung.",
+      "registration_failed": "Der Server hat die Client-Registrierung abgelehnt. Trage my.home-assistant.io (bzw. deinen HA-Host) in FAMILYWALL_ALLOWED_REDIRECT_URI_HOSTS ein."
+    },
+    "abort": {
+      "already_configured": "Dieses FamilyWall-Konto ist bereits eingerichtet.",
+      "reauth_successful": "Die erneute Anmeldung war erfolgreich.",
+      "wrong_account": "Du hast dich mit einem anderen Konto angemeldet als zuvor.",
+      "cannot_connect": "Angemeldet, aber der MCP-Server konnte nicht abgefragt werden.",
+      "no_oauth": "Der Server bietet keine OAuth-Metadaten an.",
+      "no_registration": "Der Server erlaubt keine dynamische Client-Registrierung.",
+      "registration_failed": "Die Client-Registrierung wurde vom Server abgelehnt.",
+      "authorize_url_timeout": "Zeitüberschreitung beim Erzeugen der Autorisierungs-URL.",
+      "no_url_available": "Keine URL verfügbar. Lege in Home Assistant eine interne oder externe URL fest.",
+      "oauth_error": "Ungültige Token-Daten empfangen.",
+      "oauth_failed": "Fehler beim Abrufen des Tokens.",
+      "oauth_timeout": "Zeitüberschreitung beim Abrufen des Tokens.",
+      "oauth_unauthorized": "Der Server hat das Token abgelehnt.",
+      "user_rejected_authorize": "Die Autorisierung wurde abgelehnt."
+    },
+    "create_entry": { "default": "FamilyWall wurde verbunden." }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FamilyWall-Optionen",
+        "data": { "scan_interval": "Aktualisierungsintervall (Minuten)" },
+        "data_description": { "scan_interval": "Wie oft Änderungen aus der FamilyWall-App abgeholt werden." }
+      }
+    }
+  },
+  "services": {
+    "create_event": { "name": "Termin erstellen", "description": "Erstellt einen Termin mit optionalen Teilnehmern und Erinnerungen. Ein Datum ohne Uhrzeit ergibt einen ganztägigen Termin; das Ende ist dann der letzte Tag (inklusive)." },
+    "update_event": { "name": "Termin ändern", "description": "Ändert Felder eines bestehenden Termins." },
+    "delete_event": { "name": "Termin löschen", "description": "Löscht einen Termin." }
+  }
+}

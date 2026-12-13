@@ -1,0 +1,52 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "FamilyWall MCP server",
+        "description": "Enter the public HTTPS address of your FamilyWall MCP server. You will sign in once on the server's login page; afterwards Home Assistant renews access automatically.",
+        "data": { "mcp_url": "MCP server URL" }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to FamilyWall again",
+        "description": "The saved login is no longer valid. Continue to sign in again."
+      }
+    },
+    "error": {
+      "invalid_url": "This is not a valid URL.",
+      "no_oauth": "The server does not offer OAuth metadata. Check the URL and that the server runs in hosted mode.",
+      "no_registration": "The server does not allow dynamic client registration.",
+      "registration_failed": "The server refused the client registration. Add my.home-assistant.io (or your HA host) to FAMILYWALL_ALLOWED_REDIRECT_URI_HOSTS."
+    },
+    "abort": {
+      "already_configured": "This FamilyWall account is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "wrong_account": "You signed in with a different account than before.",
+      "cannot_connect": "Signed in, but the MCP server could not be queried.",
+      "no_oauth": "The server does not offer OAuth metadata.",
+      "no_registration": "The server does not allow dynamic client registration.",
+      "registration_failed": "Client registration was refused by the server.",
+      "authorize_url_timeout": "Timeout generating the authorization URL.",
+      "no_url_available": "No URL available. Set an internal or external URL in Home Assistant.",
+      "oauth_error": "Invalid token data received.",
+      "oauth_failed": "Error while obtaining the token.",
+      "oauth_timeout": "Timeout while obtaining the token.",
+      "oauth_unauthorized": "The server rejected the token.",
+      "user_rejected_authorize": "Authorization was rejected."
+    },
+    "create_entry": { "default": "FamilyWall was connected." }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FamilyWall options",
+        "data": { "scan_interval": "Refresh interval (minutes)" },
+        "data_description": { "scan_interval": "How often changes made in the FamilyWall app are fetched." }
+      }
+    }
+  },
+  "services": {
+    "create_event": { "name": "Create event", "description": "Creates an event with optional assignees and reminders. A date without time makes an all-day event; its end is the inclusive last day." },
+    "update_event": { "name": "Update event", "description": "Changes fields of an existing event." },
+    "delete_event": { "name": "Delete event", "description": "Deletes an event." }
+  }
+}

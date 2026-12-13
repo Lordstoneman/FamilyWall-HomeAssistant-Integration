@@ -1,0 +1,14 @@
+{
+  "domain": "familywall",
+  "name": "FamilyWall (MCP)",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["http", "auth"],
+  "after_dependencies": ["my"],
+  "documentation": "",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "",
+  "requirements": [],
+  "version": "0.1.0"
+}

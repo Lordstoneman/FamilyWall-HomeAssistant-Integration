@@ -1,0 +1,92 @@
+create_event:
+  target:
+    entity:
+      integration: familywall
+      domain: calendar
+  fields:
+    summary:
+      required: true
+      example: "Zahnarzt"
+      selector:
+        text:
+    start:
+      required: true
+      example: "2026-12-20 10:00:00"
+      selector:
+        datetime:
+    end:
+      required: false
+      example: "2026-12-20 11:00:00"
+      selector:
+        datetime:
+    all_day:
+      description: All-day event (only the dates of start/end are used; end is the last day, inclusive).
+      default: false
+      selector:
+        boolean:
+    location:
+      selector:
+        text:
+    description:
+      selector:
+        text:
+    assigned_to:
+      description: Member names as shown in FamilyWall. Leave empty for the whole family.
+      example: '["Anna", "Ben"]'
+      selector:
+        object:
+    reminders:
+      example: '["30 minutes"]'
+      selector:
+        object:
+
+update_event:
+  target:
+    entity:
+      integration: familywall
+      domain: calendar
+  fields:
+    event_id:
+      required: true
+      selector:
+        text:
+    summary:
+      selector:
+        text:
+    start:
+      selector:
+        datetime:
+    end:
+      selector:
+        datetime:
+    location:
+      selector:
+        text:
+    description:
+      selector:
+        text:
+    reminders:
+      selector:
+        object:
+    only_this_occurrence:
+      default: false
+      selector:
+        boolean:
+
+delete_event:
+  target:
+    entity:
+      integration: familywall
+      domain: calendar
+  fields:
+    event_id:
+      required: true
+      selector:
+        text:
+    date:
+      description: Day of the event (needed only if it is outside the loaded window).
+      selector:
+        date:
+    only_this_occurrence:
+      selector:
+        boolean:
