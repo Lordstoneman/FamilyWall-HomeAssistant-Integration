@@ -147,10 +147,12 @@ def parse_official(
     seen: dict[tuple[str, str], FamilyWallEvent] = {}
     for raw in raw_events:
         uid = _first(raw, "event_id", "id", "occurrence_id", "uid")
-        start = _when(_first(raw, "start", "starts_at", "start_time", "start_date"), tz)
+        start = _when(_first(raw, "start", "starts_at", "start_time", "start_date", "date"), tz)
         if uid is None or start is None:
             continue
         end = _when(_first(raw, "end", "ends_at", "end_time", "end_date"), tz)
+        who = raw.get("who")
+        repeats = str(_first(raw, "repeats") or "").strip().lower()
         all_day = bool(_first(raw, "all_day", "allDay")) or (
             isinstance(start, date) and not isinstance(start, datetime)
         )
@@ -173,9 +175,12 @@ def parse_official(
             end=end_v,
             location=_first(raw, "venue", "location", "where"),
             description=_first(raw, "notes", "description"),
-            recurring=bool(_first(raw, "recurring", "is_recurring", "repeat", "recurrence", "series_id")),
-            assigned_to=_names(_first(raw, "members", "attendees", "assigned_to", "who")),
-            everyone=bool(raw.get("assigned_to_everyone") or raw.get("everyone")),
+            recurring=bool(
+                _first(raw, "recurring", "is_recurring", "repeat", "recurrence", "series_id")
+                or repeats not in ("", "never", "none", "no")
+            ),
+            assigned_to=_names(_first(raw, "who", "members", "attendees", "assigned_to")),
+            everyone=who == "everyone" or bool(raw.get("assigned_to_everyone") or raw.get("everyone")),
             color=_first(raw, "color", "colour"),
         )
         seen.setdefault((event.uid, str(start_v)), event)

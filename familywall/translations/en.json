@@ -4,7 +4,9 @@
       "user": {
         "title": "FamilyWall MCP server",
         "description": "Enter the public HTTPS address of your FamilyWall MCP server. You will sign in once on the server's login page; afterwards Home Assistant renews access automatically.",
-        "data": { "mcp_url": "MCP server URL" }
+        "data": {
+          "mcp_url": "MCP server URL"
+        }
       },
       "reauth_confirm": {
         "title": "Sign in to FamilyWall again",
@@ -33,20 +35,45 @@
       "oauth_unauthorized": "The server rejected the token.",
       "user_rejected_authorize": "Authorization was rejected."
     },
-    "create_entry": { "default": "FamilyWall was connected." }
+    "create_entry": {
+      "default": "FamilyWall was connected."
+    }
   },
   "options": {
     "step": {
       "init": {
         "title": "FamilyWall options",
-        "data": { "scan_interval": "Refresh interval (minutes)" },
-        "data_description": { "scan_interval": "How often changes made in the FamilyWall app are fetched." }
+        "data": {
+          "scan_interval": "Refresh interval (minutes)",
+          "default_who": "Visible to (default for new events)"
+        },
+        "data_description": {
+          "scan_interval": "How often changes made in the FamilyWall app are fetched.",
+          "default_who": "Members who get events created from the calendar card. Leave empty for the whole family."
+        }
       }
     }
   },
   "services": {
-    "create_event": { "name": "Create event", "description": "Creates an event with optional assignees and reminders. A date without time makes an all-day event; its end is the inclusive last day." },
-    "update_event": { "name": "Update event", "description": "Changes fields of an existing event." },
-    "delete_event": { "name": "Delete event", "description": "Deletes an event." }
+    "create_event": {
+      "name": "Create event",
+      "description": "Creates an event with optional assignees and reminders. A date without time makes an all-day event; its end is the inclusive last day."
+    },
+    "update_event": {
+      "name": "Update event",
+      "description": "Changes fields of an existing event."
+    },
+    "delete_event": {
+      "name": "Delete event",
+      "description": "Deletes an event."
+    },
+    "list_tools": {
+      "name": "List server tools",
+      "description": "Shows all tools of the MCP server with their full parameters (for troubleshooting)."
+    },
+    "call_tool": {
+      "name": "Call tool (advanced)",
+      "description": "Calls one MCP tool by hand and returns the raw result. Tools that create or delete data really do so."
+    }
   }
 }

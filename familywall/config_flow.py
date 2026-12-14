@@ -18,11 +18,15 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
 )
 
 from .const import (
     CONF_AUTHORIZE_URL,
     CONF_CLIENT_ID,
+    CONF_DEFAULT_WHO,
     CONF_MCP_URL,
     CONF_RESOURCE,
     CONF_SCAN_INTERVAL,
@@ -159,7 +163,17 @@ class FamilyWallFlowHandler(oauth2.AbstractOAuth2FlowHandler, domain=DOMAIN):
 
         title = "FamilyWall"
         unique = _jwt_subject(access_token) or (self._mcp_url or "familywall")
-        if "list_family_members" in {t.get("name") for t in tools}:
+        names = {t.get("name") for t in tools}
+        if "list_members" in names:
+            try:
+                info = await client.call_tool("list_members")
+                me = info.get("you") or {}
+                family = str(info.get("family_id") or "familywall")
+                title = f"FamilyWall ({me.get('name')})" if me.get("name") else "FamilyWall"
+                unique = f"{family}:{me.get('id') or me.get('name') or 'me'}"
+            except McpError as err:
+                _LOGGER.debug("list_members failed: %s", err)
+        elif "list_family_members" in names:
             try:
                 info = await client.list_family_members()
                 family = str(info.get("family_name") or "FamilyWall")
@@ -182,25 +196,38 @@ class FamilyWallFlowHandler(oauth2.AbstractOAuth2FlowHandler, domain=DOMAIN):
 
 
 class FamilyWallOptionsFlow(OptionsFlow):
+    async def _member_names(self) -> list[str]:
+        runtime = getattr(self.config_entry, "runtime_data", None)
+        if runtime is None:
+            return []
+        try:
+            data = await runtime.client.call_tool("list_members")
+        except McpError:
+            return []
+        return [str(m["name"]) for m in data.get("members", []) if m.get("name")]
+
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(
-                data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
-            )
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        return self.async_show_form(
-            step_id="init",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): NumberSelector(
-                        NumberSelectorConfig(
-                            min=1,
-                            max=60,
-                            step=1,
-                            unit_of_measurement="min",
-                            mode=NumberSelectorMode.BOX,
-                        )
-                    )
+                data={
+                    CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                    CONF_DEFAULT_WHO: list(user_input.get(CONF_DEFAULT_WHO, [])),
                 }
-            ),
-        )
+            )
+        options = self.config_entry.options
+        schema: dict[Any, Any] = {
+            vol.Required(
+                CONF_SCAN_INTERVAL, default=options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+            ): NumberSelector(
+                NumberSelectorConfig(
+                    min=1, max=60, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX
+                )
+            )
+        }
+        members = await self._member_names()
+        if members:
+            current = [m for m in options.get(CONF_DEFAULT_WHO, []) if m in members]
+            schema[vol.Optional(CONF_DEFAULT_WHO, default=current)] = SelectSelector(
+                SelectSelectorConfig(options=members, multiple=True, mode=SelectSelectorMode.DROPDOWN)
+            )
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(schema))

@@ -26,7 +26,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from . import FamilyWallConfigEntry
-from .const import ATTR_ASSIGNED_TO, ATTR_EVENT_ID, DOMAIN
+from .const import ATTR_ASSIGNED_TO, ATTR_EVENT_ID, CONF_DEFAULT_WHO, DOMAIN
 from .coordinator import FamilyWallCoordinator, event_bounds
 from .mcp_client import McpAuthError, McpError
 from .models import FamilyWallEvent
@@ -56,11 +56,13 @@ CREATE_SCHEMA = {
     vol.Optional("all_day", default=False): cv.boolean,
     vol.Optional("location"): cv.string,
     vol.Optional("description"): cv.string,
-    vol.Optional("assigned_to"): vol.All(cv.ensure_list, [cv.string]),
+    vol.Optional("who"): vol.All(cv.ensure_list, [cv.string]),
+    vol.Optional("assigned_to"): vol.All(cv.ensure_list, [cv.string]),  # old name of "who"
     vol.Optional("reminders"): vol.All(cv.ensure_list, [cv.string]),
 }
 UPDATE_SCHEMA = {
     vol.Required(ATTR_EVENT_ID): cv.string,
+    vol.Optional("who"): vol.All(cv.ensure_list, [cv.string]),
     vol.Optional("summary"): cv.string,
     vol.Optional("start"): DATE_OR_DATETIME,
     vol.Optional("end"): DATE_OR_DATETIME,
@@ -226,6 +228,9 @@ class FamilyWallCalendar(CoordinatorEntity[FamilyWallCoordinator], CalendarEntit
         if kwargs.get("rrule"):
             args.update(_rrule_to_repeat(kwargs["rrule"]))
         args["title"] = kwargs["summary"]
+        default_who = self.coordinator.config_entry.options.get(CONF_DEFAULT_WHO)
+        if default_who:
+            args["who"] = list(default_who)
         if kwargs.get("description"):
             args["description"] = kwargs["description"]
         if kwargs.get("location"):
@@ -288,7 +293,12 @@ class FamilyWallCalendar(CoordinatorEntity[FamilyWallCoordinator], CalendarEntit
             end = end.date() if isinstance(end, datetime) else end
         args = _time_args(start, end, end_exclusive=False)
         args["title"] = data["summary"]
-        for key in ("location", "description", "assigned_to", "reminders"):
+        who = data.get("who", data.get("assigned_to"))
+        if who is None:
+            who = self.coordinator.config_entry.options.get(CONF_DEFAULT_WHO) or None
+        if who is not None:
+            args["who"] = list(who)
+        for key in ("location", "description", "reminders"):
             if key in data:
                 args[key] = data[key]
         await self._write("create", args)
@@ -300,7 +310,7 @@ class FamilyWallCalendar(CoordinatorEntity[FamilyWallCoordinator], CalendarEntit
         }
         if "summary" in data:
             args["title"] = data["summary"]
-        for key in ("location", "description", "reminders"):
+        for key in ("location", "description", "reminders", "who"):  # who=[] -> whole family
             if key in data:
                 args[key] = data[key]
         if "start" in data or "end" in data:

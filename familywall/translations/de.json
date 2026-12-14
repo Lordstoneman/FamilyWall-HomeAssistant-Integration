@@ -4,7 +4,9 @@
       "user": {
         "title": "FamilyWall-MCP-Server",
         "description": "Gib die öffentliche HTTPS-Adresse deines FamilyWall-MCP-Servers ein. Du meldest dich einmal auf der Login-Seite des Servers an, danach erneuert Home Assistant den Zugriff automatisch.",
-        "data": { "mcp_url": "MCP-Server-URL" }
+        "data": {
+          "mcp_url": "MCP-Server-URL"
+        }
       },
       "reauth_confirm": {
         "title": "Erneut bei FamilyWall anmelden",
@@ -33,20 +35,45 @@
       "oauth_unauthorized": "Der Server hat das Token abgelehnt.",
       "user_rejected_authorize": "Die Autorisierung wurde abgelehnt."
     },
-    "create_entry": { "default": "FamilyWall wurde verbunden." }
+    "create_entry": {
+      "default": "FamilyWall wurde verbunden."
+    }
   },
   "options": {
     "step": {
       "init": {
         "title": "FamilyWall-Optionen",
-        "data": { "scan_interval": "Aktualisierungsintervall (Minuten)" },
-        "data_description": { "scan_interval": "Wie oft Änderungen aus der FamilyWall-App abgeholt werden." }
+        "data": {
+          "scan_interval": "Aktualisierungsintervall (Minuten)",
+          "default_who": "Sichtbar für (Standard für neue Termine)"
+        },
+        "data_description": {
+          "scan_interval": "Wie oft Änderungen aus der FamilyWall-App abgeholt werden.",
+          "default_who": "Mitglieder, für die in der Kalender-Karte angelegte Termine gelten. Leer = ganze Familie."
+        }
       }
     }
   },
   "services": {
-    "create_event": { "name": "Termin erstellen", "description": "Erstellt einen Termin mit optionalen Teilnehmern und Erinnerungen. Ein Datum ohne Uhrzeit ergibt einen ganztägigen Termin; das Ende ist dann der letzte Tag (inklusive)." },
-    "update_event": { "name": "Termin ändern", "description": "Ändert Felder eines bestehenden Termins." },
-    "delete_event": { "name": "Termin löschen", "description": "Löscht einen Termin." }
+    "create_event": {
+      "name": "Termin erstellen",
+      "description": "Erstellt einen Termin mit optionalen Teilnehmern und Erinnerungen. Ein Datum ohne Uhrzeit ergibt einen ganztägigen Termin; das Ende ist dann der letzte Tag (inklusive)."
+    },
+    "update_event": {
+      "name": "Termin ändern",
+      "description": "Ändert Felder eines bestehenden Termins."
+    },
+    "delete_event": {
+      "name": "Termin löschen",
+      "description": "Löscht einen Termin."
+    },
+    "list_tools": {
+      "name": "Server-Tools anzeigen",
+      "description": "Zeigt alle Tools des MCP-Servers mit allen Parametern (zur Fehlersuche)."
+    },
+    "call_tool": {
+      "name": "Tool aufrufen (erweitert)",
+      "description": "Ruft ein MCP-Tool von Hand auf und gibt das Rohergebnis zurück. Tools, die Daten anlegen oder löschen, tun das wirklich."
+    }
   }
 }

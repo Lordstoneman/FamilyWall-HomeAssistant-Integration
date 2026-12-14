@@ -299,7 +299,8 @@ class FamilyWallMcpClient:
         aliases = {
             "location": ("venue", "location"),
             "description": ("notes", "description"),
-            "assigned_to": ("members", "assigned_to", "attendees"),
+            "who": ("who", "members", "attendees", "assigned_to"),
+            "assigned_to": ("who", "members", "attendees", "assigned_to"),
             "idempotency_key": ("request_id",),
         }
         out: dict[str, Any] = {}
@@ -331,6 +332,8 @@ class FamilyWallMcpClient:
                 raise McpError("This server cannot create recurring events")
             if kind == "delete" and not args.get("date"):
                 raise McpError("The event's date is required to delete it on this server")
+            if "who" in args:
+                args["assigned_to"] = args.pop("who")
             args.pop("repeat", None)
             args.pop("until", None)
             args.pop("recurring", None)

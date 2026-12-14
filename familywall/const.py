@@ -11,6 +11,7 @@ CONF_TOKEN_URL = "token_url"
 CONF_RESOURCE = "resource"
 CONF_SCOPE = "scope"
 CONF_SCAN_INTERVAL = "scan_interval"  # minutes, stored in entry.options
+CONF_DEFAULT_WHO = "default_who"  # member names, stored in entry.options
 
 DEFAULT_SCAN_INTERVAL = 5
 DEFAULT_SCOPE = "familywall"

@@ -11,15 +11,18 @@ from aiohttp import ClientError, ClientResponseError
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+import voluptuous as vol
+
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import config_entry_oauth2_flow as oauth2
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_MCP_URL
+from .const import CONF_MCP_URL, DOMAIN
 from .coordinator import FamilyWallCoordinator
-from .mcp_client import FamilyWallMcpClient, McpAuthError, McpConnectionError
+from .mcp_client import FamilyWallMcpClient, McpAuthError, McpConnectionError, McpError
 from .oauth import implementation_from_data
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +37,43 @@ class FamilyWallRuntime:
 
 
 type FamilyWallConfigEntry = ConfigEntry[FamilyWallRuntime]
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+def _runtime(hass: HomeAssistant) -> FamilyWallRuntime:
+    for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+        return entry.runtime_data
+    raise HomeAssistantError("FamilyWall is not set up")
+
+
+async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
+    """Diagnostic services: show what the server offers / call one tool by hand."""
+
+    async def list_tools(call: ServiceCall) -> dict[str, Any]:
+        tools = await _runtime(hass).client.list_tools()
+        return {"tools": tools}
+
+    async def call_tool(call: ServiceCall) -> dict[str, Any]:
+        try:
+            return await _runtime(hass).client.call_tool(call.data["tool"], call.data["arguments"])
+        except McpError as err:
+            raise HomeAssistantError(str(err)) from err
+
+    hass.services.async_register(
+        DOMAIN, "list_tools", list_tools, supports_response=SupportsResponse.ONLY
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "call_tool",
+        call_tool,
+        schema=vol.Schema(
+            {vol.Required("tool"): cv.string, vol.Optional("arguments", default={}): dict}
+        ),
+        supports_response=SupportsResponse.ONLY,
+    )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FamilyWallConfigEntry) -> bool:
